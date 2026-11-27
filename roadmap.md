@@ -1,0 +1,9 @@
+- [x] Extract every product photo from the uploaded folder and replace the sample collection.
+- [x] Remove the surrounding logo background and use the company logo throughout the page and browser tab.
+- [x] Verify all product images and logo render on desktop and mobile.
+- [x] Show "Soni Rameshchandra & Sons" beside the logo.
+- [x] Admin login (Varun) with daily buy/sell rates, calculator, photo uploads by section.
+- [x] Live product prices from today's selling rate.
+- [x] Silver Craftsmanship enquiry form, viewable in admin.
+- [ ] Final list of website sections for photo uploads (waiting on user).
+- [x] Optimize the storefront navigation, video, product grid and forms for phones.

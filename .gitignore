@@ -34,3 +34,6 @@ dist-ssr
 # Local environment variables
 .env
 .env.*
+
+# Vercel build output and local settings
+.vercel/

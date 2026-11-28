@@ -5,6 +5,10 @@ export type MetalRates = {
   gold_22k_buy: number; gold_22k_sell: number;
   gold_18k_buy: number; gold_18k_sell: number;
   silver_buy: number; silver_sell: number;
+  gold_24k_daily?: number | null;
+  gold_22k_daily?: number | null;
+  gold_18k_daily?: number | null;
+  silver_daily?: number | null;
   updated_at?: string;
 };
 

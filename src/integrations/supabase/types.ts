@@ -17,37 +17,49 @@ export type Database = {
       metal_rates: {
         Row: {
           gold_18k_buy: number
+          gold_18k_daily: number | null
           gold_18k_sell: number
           gold_22k_buy: number
+          gold_22k_daily: number | null
           gold_22k_sell: number
           gold_24k_buy: number
+          gold_24k_daily: number | null
           gold_24k_sell: number
           id: number
           silver_buy: number
+          silver_daily: number | null
           silver_sell: number
           updated_at: string
         }
         Insert: {
           gold_18k_buy?: number
+          gold_18k_daily?: number | null
           gold_18k_sell?: number
           gold_22k_buy?: number
+          gold_22k_daily?: number | null
           gold_22k_sell?: number
           gold_24k_buy?: number
+          gold_24k_daily?: number | null
           gold_24k_sell?: number
           id?: number
           silver_buy?: number
+          silver_daily?: number | null
           silver_sell?: number
           updated_at?: string
         }
         Update: {
           gold_18k_buy?: number
+          gold_18k_daily?: number | null
           gold_18k_sell?: number
           gold_22k_buy?: number
+          gold_22k_daily?: number | null
           gold_22k_sell?: number
           gold_24k_buy?: number
+          gold_24k_daily?: number | null
           gold_24k_sell?: number
           id?: number
           silver_buy?: number
+          silver_daily?: number | null
           silver_sell?: number
           updated_at?: string
         }
@@ -98,6 +110,8 @@ export type Database = {
           message: string | null
           name: string
           phone: string
+          preferred_date: string | null
+          preferred_time: string | null
         }
         Insert: {
           city?: string | null
@@ -107,6 +121,8 @@ export type Database = {
           message?: string | null
           name: string
           phone: string
+          preferred_date: string | null
+          preferred_time: string | null
         }
         Update: {
           city?: string | null
@@ -116,6 +132,8 @@ export type Database = {
           message?: string | null
           name?: string
           phone?: string
+          preferred_date?: string | null
+          preferred_time?: string | null
         }
         Relationships: []
       }
@@ -142,6 +160,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      customer_activity: { Args: { page_number: number }; Returns: Json }
+      is_verified_customer: { Args: never; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

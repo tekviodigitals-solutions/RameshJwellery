@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) throw redirect({ to: "/auth" });
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (!isAdmin) {
-      await supabase.auth.signOut();
+      if (!data.user.phone_confirmed_at) await supabase.auth.signOut();
       throw redirect({ to: "/auth" });
     }
   },

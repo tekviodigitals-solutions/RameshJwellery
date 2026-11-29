@@ -6,6 +6,7 @@ import { Trash2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useRates, useProducts, useLiveUpdates } from "@/lib/live-data";
 import { METALS, metalLabel, productPrice, metalValue, inr, type Metal, type MetalRates } from "@/lib/pricing";
+import { CustomerActivity } from "@/components/customer-activity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +42,7 @@ function AdminPage() {
   return (
     <main className="min-h-screen bg-secondary">
       <header className="bg-deep text-deep-foreground">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <p className="font-serif text-xl">Soni Rameshchandra &amp; Sons</p>
             <p className="eyebrow text-[0.6rem] opacity-80">Admin Panel · Varun</p>
@@ -52,39 +53,48 @@ function AdminPage() {
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Tabs defaultValue="rates">
-          <TabsList>
-            <TabsTrigger value="rates">Today's Rates</TabsTrigger>
-            <TabsTrigger value="products">Products & Photos</TabsTrigger>
-            <TabsTrigger value="silver">Silver Craftsmanship</TabsTrigger>
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 sm:w-auto">
+            <TabsTrigger className="min-h-10" value="rates">Today's Rates</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="products">Products & Photos</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="silver">Silver Craftsmanship</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="customers">Customers</TabsTrigger>
           </TabsList>
           <TabsContent value="rates"><RatesPanel /></TabsContent>
           <TabsContent value="products"><ProductsPanel /></TabsContent>
           <TabsContent value="silver"><SilverPanel /></TabsContent>
+          <TabsContent value="customers"><CustomerActivity /></TabsContent>
         </Tabs>
       </div>
     </main>
   );
 }
 
+type RateDraft = Partial<Record<`${Metal}_${"daily" | "buy" | "sell"}`, number | null>>;
+
 function RatesPanel() {
-  const { data: rates } = useRates();
+  const { data: rates, isError } = useRates();
   const qc = useQueryClient();
-  const [form, setForm] = useState<MetalRates | null>(null);
+  const [form, setForm] = useState<RateDraft | null>(null);
   const [saving, setSaving] = useState(false);
   useEffect(() => { if (rates && !form) setForm(rates); }, [rates, form]);
 
   const [calcMetal, setCalcMetal] = useState<Metal>("gold_22k");
   const [calcWeight, setCalcWeight] = useState("10");
 
-  if (!form) return <p className="py-8 text-sm">Loading…</p>;
+  if (!form) return <p className="py-8 text-sm">{isError ? "Could not load rates." : "Loading…"}</p>;
 
-  async function save() {
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!form) return;
     setSaving(true);
-    const { updated_at: _u, ...vals } = form;
-    const { error } = await supabase.from("metal_rates").update({ ...vals, updated_at: new Date().toISOString() }).eq("id", 1);
+    const vals = Object.fromEntries(new FormData(event.currentTarget));
+    const ratesToSave: Record<string, number> = {};
+    for (const [key, value] of Object.entries(vals)) {
+      ratesToSave[key] = Number(value);
+    }
+    const { error } = await supabase.from("metal_rates").update({ ...ratesToSave, updated_at: new Date().toISOString() }).eq("id", 1);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Rates updated — website prices changed live");
@@ -94,22 +104,44 @@ function RatesPanel() {
   const w = Number(calcWeight) || 0;
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-3">
-      <section className="bg-background p-6 lg:col-span-2">
+      <form onSubmit={save} className="min-w-0 bg-background p-4 sm:p-6 lg:col-span-2">
         <h2 className="font-serif text-2xl">Today's rates (per gram)</h2>
         <p className="text-xs text-muted-foreground">Last updated: {rates?.updated_at ? new Date(rates.updated_at).toLocaleString("en-IN") : "—"}</p>
         <div className="mt-5 grid gap-4">
-          <div className="grid grid-cols-3 gap-3 text-xs font-medium uppercase text-muted-foreground"><span>Metal</span><span>Buying rate ₹</span><span>Selling rate ₹</span></div>
-          {METALS.map((m) => (
-            <div key={m.key} className="grid grid-cols-3 items-center gap-3">
-              <span className="text-sm font-medium">{m.label}</span>
-              <Input type="number" min={0} value={form[`${m.key}_buy`]} onChange={(e) => setForm({ ...form, [`${m.key}_buy`]: Number(e.target.value) })} />
-              <Input type="number" min={0} value={form[`${m.key}_sell`]} onChange={(e) => setForm({ ...form, [`${m.key}_sell`]: Number(e.target.value) })} />
-            </div>
+          {METALS.map((metal) => (
+            <fieldset key={metal.key} className="grid min-w-0 gap-3 border-t border-border pt-2 sm:grid-cols-3">
+              <legend className="pr-2 text-sm font-medium">{metal.label}</legend>
+              {([
+                ["daily", "Daily market rate (₹)"],
+                ["buy", "Shop buying rate (₹)"],
+                ["sell", "Shop selling rate (₹)"],
+              ] as const).map(([kind, label]) => {
+                const key = `${metal.key}_${kind}` as const;
+                return (
+                  <label key={key} className="min-w-0 text-xs">
+                    {label}
+                    <Input
+                      name={key}
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      required
+                      className="mt-1 min-h-11"
+                      value={form[key] ?? ""}
+                      onChange={(event) => {
+                        const value = event.target.valueAsNumber;
+                        setForm({ ...form, [key]: Number.isFinite(value) ? value : null });
+                      }}
+                    />
+                  </label>
+                );
+              })}
+            </fieldset>
           ))}
         </div>
-        <Button className="mt-6" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save today's rates"}</Button>
-        <p className="mt-2 text-xs text-muted-foreground">Customers see the selling rate. Product prices = weight × selling rate + making charge.</p>
-      </section>
+        <Button type="submit" className="mt-6 min-h-11" disabled={saving}>{saving ? "Saving…" : "Save today's rates"}</Button>
+        <p className="mt-2 text-xs text-muted-foreground">Customer estimates use the shop selling rate × weight + making charges.</p>
+      </form>
       <section className="bg-background p-6">
         <h2 className="font-serif text-2xl">Calculator</h2>
         <div className="mt-4 space-y-3">
@@ -120,9 +152,10 @@ function RatesPanel() {
           </div>
           <div className="space-y-1"><Label>Weight (grams)</Label><Input type="number" min={0} value={calcWeight} onChange={(e) => setCalcWeight(e.target.value)} /></div>
           <div className="space-y-1 border-t border-border pt-3 text-sm">
-            <p className="flex justify-between"><span>Buying value</span><b>{inr(metalValue(form[`${calcMetal}_buy`], w))}</b></p>
-            <p className="flex justify-between"><span>Selling value</span><b>{inr(metalValue(form[`${calcMetal}_sell`], w))}</b></p>
-            <p className="flex justify-between text-muted-foreground"><span>Margin</span><span>{inr(metalValue(form[`${calcMetal}_sell`] - form[`${calcMetal}_buy`], w))}</span></p>
+            <p className="flex justify-between"><span>Daily market value</span><b>{form[`${calcMetal}_daily`] == null ? "—" : inr(metalValue(form[`${calcMetal}_daily`] ?? 0, w))}</b></p>
+            <p className="flex justify-between"><span>Buying value</span><b>{inr(metalValue(form[`${calcMetal}_buy`] ?? 0, w))}</b></p>
+            <p className="flex justify-between"><span>Selling value</span><b>{inr(metalValue(form[`${calcMetal}_sell`] ?? 0, w))}</b></p>
+            <p className="flex justify-between text-muted-foreground"><span>Margin</span><span>{inr(metalValue((form[`${calcMetal}_sell`] ?? 0) - (form[`${calcMetal}_buy`] ?? 0), w))}</span></p>
           </div>
         </div>
       </section>
@@ -231,11 +264,12 @@ function SilverPanel() {
     <section className="mt-6 overflow-x-auto bg-background p-6">
       <h2 className="font-serif text-2xl">Silver Craftsmanship requests ({data.length})</h2>
       <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-muted-foreground"><tr><th className="p-2">Date</th><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">City</th><th className="p-2">Requirement</th><th /></tr></thead>
+        <thead className="text-xs uppercase text-muted-foreground"><tr><th className="p-2">Received</th><th className="p-2">Preferred callback (IST)</th><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">City</th><th className="p-2">Requirement</th><th /></tr></thead>
         <tbody>
           {data.map((r) => (
             <tr key={r.id} className="border-t border-border align-top">
               <td className="p-2 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("en-IN")}</td>
+              <td className="p-2 whitespace-nowrap">{r.preferred_date && r.preferred_time ? `${r.preferred_date.split("-").reverse().join("/")} · ${r.preferred_time.slice(0, 5)}` : "—"}</td>
               <td className="p-2">{r.name}</td>
               <td className="p-2"><a href={`tel:${r.phone}`} className="underline">{r.phone}</a></td>
               <td className="p-2">{r.email}</td>
@@ -244,7 +278,7 @@ function SilverPanel() {
               <td className="p-2"><button onClick={() => remove(r.id)} aria-label="Delete request" className="text-destructive"><Trash2 className="h-4 w-4" /></button></td>
             </tr>
           ))}
-          {data.length === 0 && <tr><td colSpan={7} className="p-4 text-center text-muted-foreground">No requests yet.</td></tr>}
+          {data.length === 0 && <tr><td colSpan={8} className="p-4 text-center text-muted-foreground">No requests yet.</td></tr>}
         </tbody>
       </table>
     </section>

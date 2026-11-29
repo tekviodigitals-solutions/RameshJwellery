@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { productColumns, type Product } from "@/lib/live-data";
@@ -47,7 +47,38 @@ export const Route = createFileRoute("/jewellery/$id")({
         )
       : {},
   component: ProductDetails,
+  errorComponent: ProductUnavailable,
 });
+
+function ProductUnavailable({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
+      <h1 className="font-serif text-3xl">Product details are temporarily unavailable</h1>
+      <p className="mt-4 text-muted-foreground">
+        Please try again or call the showroom to ask about this piece.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <Button
+          onClick={async () => {
+            await router.invalidate();
+            reset();
+          }}
+        >
+          Try again
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/" hash="collection">
+            Back to jewellery
+          </Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <a href={`tel:+${brand.phone}`}>Call the showroom</a>
+        </Button>
+      </div>
+    </main>
+  );
+}
 
 function ProductDetails() {
   const product = Route.useLoaderData();

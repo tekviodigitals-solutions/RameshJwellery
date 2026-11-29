@@ -3,6 +3,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { MetalRates, Metal } from "./pricing";
 
+// Public pages must still render when a preview lacks browser-side credentials.
+export function browserHasSupabase() {
+  const url = import.meta.env["VITE_SUPABASE_URL"];
+  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url?.trim() || !key?.trim()) return false;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export const productColumns =
   "id,name,section,image_url,metal,weight_g,sort_order,created_at,sku,description,collection,video_url,publication_status,availability,featured,new_arrival";
 const legacyProductColumns =
@@ -44,9 +57,14 @@ export function useRates() {
   });
 }
 
+function retryPublicQuery(failureCount: number) {
+  return browserHasSupabase() && failureCount < 2;
+}
+
 export function usePublicRates() {
   return useQuery({
     queryKey: ["metal_rates", "public"],
+    retry: retryPublicQuery,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("metal_rates")
@@ -62,6 +80,7 @@ export function usePublicRates() {
 export function useProducts(admin = false) {
   return useQuery({
     queryKey: ["products", admin ? "admin" : "public"],
+    retry: retryPublicQuery,
     queryFn: async () => {
       const table = () => supabase.from("products");
       const request = table()
@@ -86,6 +105,7 @@ export function useProducts(admin = false) {
 export function useStorefrontContent() {
   return useQuery({
     queryKey: ["storefront_content"],
+    retry: retryPublicQuery,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("storefront_content")
@@ -100,6 +120,7 @@ export function useStorefrontContent() {
 export function useLiveUpdates() {
   const qc = useQueryClient();
   useEffect(() => {
+    if (!browserHasSupabase()) return;
     const ch = supabase
       .channel(`live-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "metal_rates" }, () => {

@@ -22,3 +22,7 @@ The fixture and PGlite tests do not verify hosted Supabase role grants, bucket c
 | 1440 px | [Baseline](screenshots/baseline-1440.jpg) | [Preview](screenshots/preview-1440.jpg) |
 
 Both sets use sample listings and reduced-motion mode. Figures in screenshots are test data. No live changes were made for these checks.
+
+## Preview configuration regression
+
+Chromium reproduced the generic error page on a preview started without Supabase browser variables. After the fix, the homepage and catalogue-unavailable message rendered, and the product route showed a local recovery screen. A separate configured fixture continued to pass the storefront flow. This verifies the reproduced failure mode. The screenshot alone did not identify the hosted preview's configuration or exact failing route.

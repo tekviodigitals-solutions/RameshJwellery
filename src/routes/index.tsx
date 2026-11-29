@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import storeVideo from "@/assets/store/store-walkthrough.mp4.asset.json";
 import storePoster from "@/assets/store/store-poster.jpg.asset.json";
-import companyLogo from "@/assets/client/company-logo.png.asset.json";
+import goldEmblem from "@/assets/gold-emblem.webp";
 import product01 from "@/assets/client/product-01.jpg.asset.json";
 import product02 from "@/assets/client/product-02.jpg.asset.json";
 import product03 from "@/assets/client/product-03.jpg.asset.json";
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
 function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
-      <img src={companyLogo.url} alt="Soni Rameshchandra & Sons logo" width={275} height={275} className={`shrink-0 object-contain ${size === "lg" ? "h-20 w-20 md:h-32 md:w-32" : "h-12 w-12 md:h-16 md:w-16"}`} />
+      <img src={goldEmblem} alt="Soni Rameshchandra & Sons logo" width={224} height={224} className={`shrink-0 object-contain ${size === "lg" ? "h-20 w-20 md:h-32 md:w-32" : "h-12 w-12 md:h-16 md:w-16"}`} />
       <span className={`min-w-0 font-serif leading-tight ${size === "lg" ? "text-2xl md:text-3xl" : "text-lg md:text-xl"}`}>Soni Rameshchandra<br className="md:hidden" /> &amp; Sons</span>
     </div>
   );
@@ -82,9 +82,9 @@ function StoreFootage() {
   );
 }
 
-function OutlineBtn({ children, dark }: { children: string; dark?: boolean }) {
+function OutlineBtn({ children }: { children: string }) {
   return (
-    <Button asChild variant="outline" className={`eyebrow h-auto min-h-11 max-w-full whitespace-normal border px-5 py-3 shadow-none md:px-6 ${dark ? "border-deep-foreground/60 bg-transparent text-deep-foreground hover:bg-deep-foreground hover:text-deep" : "border-primary bg-primary text-primary-foreground hover:bg-primary/85"}`}><a href="#collection">
+    <Button asChild variant="outline" className="eyebrow h-auto min-h-11 max-w-full whitespace-normal border border-primary bg-primary px-5 py-3 text-primary-foreground shadow-none hover:bg-primary/85 md:px-6"><a href="#collection">
       {children} <ArrowRight className="h-3.5 w-3.5" />
     </a></Button>
   );
@@ -119,44 +119,47 @@ function Index() {
   return (
     <main className="bg-background text-foreground">
       {/* Nav */}
-      <header className="bg-deep text-deep-foreground border-b border-deep-foreground/10">
+      <header className="border-b border-border bg-background text-foreground">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:flex md:justify-between md:px-6 md:py-4">
           <Logo />
           <nav className="hidden gap-6 lg:flex">
             {navigation.map((item) => (
-              <a key={item.label} href={item.href} className="eyebrow hover:text-accent">{item.label}</a>
+              <a key={item.label} href={item.href} className="eyebrow hover:text-primary hover:underline">{item.label}</a>
             ))}
-            <Link to="/silver-craftsmanship" className="eyebrow hover:text-accent">Silver Craftsmanship</Link>
+            <Link to="/silver-craftsmanship" className="eyebrow hover:text-primary hover:underline">Silver Craftsmanship</Link>
           </nav>
           <Button variant="ghost" className="hidden min-h-11 lg:inline-flex" disabled={!ready} onClick={accountAction}><User />{signedIn ? "Sign out" : "Sign in or register"}</Button>
-          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 hover:bg-deep-foreground/10 hover:text-deep-foreground lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="phone-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
+          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 hover:bg-secondary hover:text-foreground lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="phone-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
         </div>
-        {menuOpen && <nav id="phone-menu" aria-label="Mobile navigation" className="grid grid-cols-2 border-t border-deep-foreground/10 px-4 py-2 lg:hidden">
-          {navigation.map((item) => <Button key={item.label} asChild variant="ghost" className="min-h-11 justify-start text-deep-foreground hover:bg-deep-foreground/10 hover:text-deep-foreground"><a href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a></Button>)}
+        {menuOpen && <nav id="phone-menu" aria-label="Mobile navigation" className="grid grid-cols-2 border-t border-border px-4 py-2 lg:hidden">
+          {navigation.map((item) => <Button key={item.label} asChild variant="ghost" className="min-h-11 justify-start text-foreground hover:bg-secondary hover:text-foreground"><a href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a></Button>)}
           <Link to="/silver-craftsmanship" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center px-3 text-sm">Silver Craftsmanship</Link>
-          <Button variant="ghost" className="min-h-11 justify-start text-deep-foreground hover:bg-deep-foreground/10 hover:text-deep-foreground" disabled={!ready} onClick={() => { setMenuOpen(false); void accountAction(); }}><User />{signedIn ? "Sign out" : "Sign in or register"}</Button>
+          <Button variant="ghost" className="min-h-11 justify-start text-foreground hover:bg-secondary hover:text-foreground" disabled={!ready} onClick={() => { setMenuOpen(false); void accountAction(); }}><User />{signedIn ? "Sign out" : "Sign in or register"}</Button>
         </nav>}
       </header>
 
       <CustomerAuthDialog open={authOpen} onOpenChange={setAuthOpen} />
 
       {/* Live rates */}
-      <div className="border-b border-deep-foreground/10 bg-deep text-deep-foreground">
+      <div className="border-b border-border bg-background text-foreground">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-1.5 px-4 py-3 text-xs md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-8 md:px-6 md:py-2">
-          <span className="eyebrow col-span-2 pb-1 text-center text-accent md:pb-0">Shop selling rate / gram</span>
+          <span className="eyebrow col-span-2 pb-1 text-center text-muted-foreground md:pb-0">Shop selling rate / gram</span>
           {METALS.map((m) => <span className="flex min-w-0 justify-between gap-1 md:block" key={m.key}>{m.label}: <b>{rates ? inr(rates[`${m.key}_sell`]) : "—"}</b></span>)}
         </div>
       </div>
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-deep text-deep-foreground">
-        <StoreFootage />
-        <div className="absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-36">
-          <p className="eyebrow flex items-center gap-3 text-deep-foreground/80"><span className="h-px w-8 bg-deep-foreground/50" />Fine Jewelry</p>
-          <h1 className="mt-4 font-serif text-4xl uppercase leading-tight md:mt-5 md:text-6xl">Timeless.<br />Effortlessly Yours.</h1>
-          <p className="mt-4 max-w-72 text-sm font-light leading-relaxed md:max-w-none">Elegant pieces for every chapter of your story.</p>
-          <div className="mt-6 md:mt-8"><OutlineBtn dark>Discover the Collection</OutlineBtn></div>
+      <section className="bg-secondary">
+        <div className="mx-auto grid max-w-7xl items-stretch md:grid-cols-2 md:gap-6 md:px-6 md:py-8">
+          <div className="relative aspect-video overflow-hidden bg-background md:order-2 md:aspect-auto">
+            <StoreFootage />
+          </div>
+          <div className="px-4 py-12 md:py-24 lg:px-8">
+            <p className="eyebrow flex items-center gap-3 text-muted-foreground"><span className="h-px w-8 bg-border" />Fine Jewelry</p>
+            <h1 className="mt-4 font-serif text-4xl uppercase leading-tight md:mt-5 md:text-6xl">Timeless.<br />Effortlessly Yours.</h1>
+            <p className="mt-4 max-w-72 text-sm font-light leading-relaxed md:max-w-none">Elegant pieces for every chapter of your story.</p>
+            <div className="mt-6 md:mt-8"><OutlineBtn>Discover the Collection</OutlineBtn></div>
+          </div>
         </div>
       </section>
 
@@ -213,36 +216,37 @@ function Index() {
       </section>
 
       {/* Banner */}
-      <section className="relative overflow-hidden bg-deep text-deep-foreground">
-        <img src={pendant} alt="" loading="lazy" width={1920} height={640} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-10 md:flex-row md:gap-16 md:px-6 md:py-16">
-          <Logo size="lg" />
-          <div className="hidden h-24 w-px bg-deep-foreground/20 md:block" />
-          <div className="text-center md:text-left">
-            <p className="eyebrow text-xs leading-loose">Jewelry that speaks<br />without saying a word.</p>
-            <div className="mt-6"><OutlineBtn dark>Explore Collection</OutlineBtn></div>
+      <section className="bg-secondary">
+        <div className="mx-auto grid max-w-7xl md:grid-cols-2">
+          <img src={pendant} alt="" loading="lazy" width={1920} height={640} className="aspect-[3/1] h-full w-full object-cover md:order-2 md:aspect-auto" />
+          <div className="flex flex-col items-center gap-6 px-5 py-10 sm:flex-row sm:justify-center md:flex-col lg:flex-row lg:py-16">
+            <Logo size="lg" />
+            <div className="text-center sm:text-left md:text-center lg:text-left">
+              <p className="eyebrow text-xs leading-loose">Jewelry that speaks<br />without saying a word.</p>
+              <div className="mt-6"><OutlineBtn>Explore Collection</OutlineBtn></div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-deep text-deep-foreground">
+      <footer className="border-t border-border bg-background text-foreground">
         <div className="mx-auto grid max-w-7xl items-center gap-7 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 md:px-6 md:py-12">
           <div className="justify-self-start"><Logo /></div>
-          <nav className="flex flex-wrap gap-x-4">{navigation.filter((item) => item.label !== "Collections").map((item) => <a key={item.label} href={item.href} className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-accent">{item.label}</a>)}<Link to="/silver-craftsmanship" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-accent">Silver Craftsmanship</Link></nav>
+          <nav className="flex flex-wrap gap-x-4">{navigation.filter((item) => item.label !== "Collections").map((item) => <a key={item.label} href={item.href} className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">{item.label}</a>)}<Link to="/silver-craftsmanship" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">Silver Craftsmanship</Link></nav>
           <div className="flex gap-5"><Instagram className="h-4 w-4" /><Facebook className="h-4 w-4" /></div>
           <form className="min-w-0" onSubmit={(e) => e.preventDefault()}>
             <p className="text-[0.65rem]">Join our newsletter</p>
-            <div className="mt-3 flex border border-deep-foreground/40">
-              <input type="email" aria-label="Newsletter email" placeholder="Your email address" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-deep-foreground/60 md:text-xs" />
-              <Button variant="ghost" size="icon" aria-label="Subscribe" className="h-11 w-11 shrink-0 hover:bg-deep-foreground/10 hover:text-deep-foreground"><ArrowRight className="h-4 w-4" /></Button>
+            <div className="mt-3 flex border border-border">
+              <input type="email" aria-label="Newsletter email" placeholder="Your email address" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground md:text-xs" />
+              <Button variant="ghost" size="icon" aria-label="Subscribe" className="h-11 w-11 shrink-0 hover:bg-secondary hover:text-foreground"><ArrowRight className="h-4 w-4" /></Button>
             </div>
           </form>
         </div>
         <div className="mx-auto flex max-w-7xl flex-col items-start gap-3 px-4 pb-8 text-[0.6rem] leading-relaxed md:flex-row md:items-center md:justify-between md:px-6">
           <span>© 2026 SONI RAMESHCHANDRA & SONS. All rights reserved.</span>
-          <Link to="/auth" className="text-xs hover:text-accent">Admin login</Link>
-          <span className="font-script text-lg text-accent">More than just jewelry ♡</span>
+          <Link to="/auth" className="text-xs hover:text-primary hover:underline">Admin login</Link>
+          <span className="font-script text-lg text-primary">More than just jewelry ♡</span>
         </div>
       </footer>
     </main>

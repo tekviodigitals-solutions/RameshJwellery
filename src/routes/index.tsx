@@ -1,14 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart, Instagram, Menu, Pause, Play, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Instagram, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 import { CatalogGrid } from "@/components/store-catalog";
-import { Calculator, RateTimestamp } from "@/components/store-rates";
+import { Calculator } from "@/components/store-rates";
 import companyLogo from "@/assets/client/company-logo.png.asset.json";
 import packaging from "@/assets/packaging.jpg";
-import pendant from "@/assets/pendant.jpg";
-import { useEffect, useRef, useState } from "react";
-import { usePublicRates, useProducts, useLiveUpdates, useStorefrontContent } from "@/lib/live-data";
-import { availableSellingRate, METALS, inr } from "@/lib/pricing";
+import necklace from "@/assets/necklace.jpg";
+import { useState } from "react";
+import { useProducts, useLiveUpdates, useStorefrontContent } from "@/lib/live-data";
 import { areas, brand, pageMetadata, showroomMedia } from "@/lib/storefront";
 
 export const Route = createFileRoute("/")({
@@ -49,7 +56,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Logo({ size = "md" }: { size?: "md" | "lg" }) {
+function Logo() {
   return (
     <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
       <img
@@ -57,11 +64,9 @@ function Logo({ size = "md" }: { size?: "md" | "lg" }) {
         alt="Soni Rameshchandra & Sons logo"
         width={275}
         height={275}
-        className={`shrink-0 object-contain ${size === "lg" ? "h-20 w-20 md:h-32 md:w-32" : "h-12 w-12 md:h-16 md:w-16"}`}
+        className="size-12 shrink-0 object-contain md:size-14"
       />
-      <span
-        className={`min-w-0 font-serif leading-tight ${size === "lg" ? "text-2xl md:text-3xl" : "text-lg md:text-xl"}`}
-      >
+      <span className="min-w-0 font-serif text-lg leading-tight md:text-xl">
         Soni Rameshchandra
         <br className="md:hidden" /> &amp; Sons
       </span>
@@ -69,79 +74,6 @@ function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   );
 }
 
-function StoreFootage({ source }: { source: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const video = ref.current;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!video) return;
-    const update = () => {
-      if (motion.matches) video.pause();
-      else void video.play().catch(() => undefined);
-    };
-    update();
-    motion.addEventListener("change", update);
-    return () => motion.removeEventListener("change", update);
-  }, [source]);
-
-  return (
-    <>
-      <video
-        ref={ref}
-        className={
-          source === showroomMedia.video
-            ? "absolute inset-y-0 right-0 h-full w-full object-cover object-center sm:w-[62%] lg:w-[54%]"
-            : "absolute inset-0 h-full w-full object-cover object-center"
-        }
-        src={source}
-        poster={showroomMedia.poster}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-hidden="true"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="absolute bottom-4 right-4 z-10 size-11 bg-background text-foreground"
-        aria-label={playing ? "Pause hero video" : "Play hero video"}
-        onClick={() => {
-          const video = ref.current;
-          if (!video) return;
-          if (video.paused) void video.play().catch(() => undefined);
-          else video.pause();
-        }}
-      >
-        {playing ? <Pause /> : <Play />}
-      </Button>
-    </>
-  );
-}
-
-function OutlineBtn({ children, dark }: { children: string; dark?: boolean }) {
-  return (
-    <Button
-      asChild
-      variant="outline"
-      className={`eyebrow h-auto min-h-11 max-w-full whitespace-normal border px-5 py-3 shadow-none md:px-6 ${dark ? "border-deep-foreground/60 bg-transparent text-deep-foreground hover:bg-deep-foreground hover:text-deep" : "border-primary bg-primary text-primary-foreground hover:bg-primary/85"}`}
-    >
-      <a href="#collection">{children}</a>
-    </Button>
-  );
-}
-
-const navigation = [
-  { label: "Shop", href: "#collection" },
-  { label: "Collections", href: "#collections" },
-  { label: "About", href: "#story" },
-];
 const collectionPages = [
   "gold-jewellery",
   "silver-jewellery",
@@ -160,9 +92,49 @@ const servicePages = [
   "contact",
 ] as const;
 
+const collectionMenus = ["Shop", "Collections"] as const;
+const navLinkClass =
+  "flex min-h-11 items-center px-3 text-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary";
+
+function CollectionLinks({ shop, onSelect }: { shop: boolean; onSelect?: () => void }) {
+  return (
+    <ul>
+      {shop && (
+        <li>
+          {onSelect ? (
+            <a href="#collection" className={navLinkClass} onClick={onSelect}>
+              Browse all jewellery
+            </a>
+          ) : (
+            <NavigationMenuLink href="#collection" className={navLinkClass}>
+              Browse all jewellery
+            </NavigationMenuLink>
+          )}
+        </li>
+      )}
+      {collectionPages.map((section) => {
+        const link = (
+          <Link
+            to="/explore/$section"
+            params={{ section }}
+            className={navLinkClass}
+            onClick={onSelect}
+          >
+            {areas[section].title}
+          </Link>
+        );
+        return (
+          <li key={section}>
+            {onSelect ? link : <NavigationMenuLink asChild>{link}</NavigationMenuLink>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Index() {
   useLiveUpdates();
-  const { data: rates } = usePublicRates();
   const { data: products = [], isPending, isError } = useProducts();
   const { data: content } = useStorefrontContent();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -174,30 +146,57 @@ function Index() {
   );
   return (
     <main className="bg-background text-foreground">
-      {/* Nav */}
-      <header className="bg-deep text-deep-foreground border-b border-deep-foreground/10">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:flex md:justify-between md:px-6 md:py-4">
+      <header className="relative z-20 border-b border-border bg-background text-foreground">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6">
           <Logo />
-          <nav className="hidden gap-6 lg:flex">
-            {navigation.map((item) => (
-              <a key={item.label} href={item.href} className="eyebrow hover:text-accent">
-                {item.label}
-              </a>
-            ))}
-            <Link to="/silver-craftsmanship" className="eyebrow hover:text-accent">
-              Silver Craftsmanship
-            </Link>
-          </nav>
-          <Button variant="ghost" className="hidden min-h-11 lg:inline-flex" asChild>
-            <Link to="/explore/$section" params={{ section: "favourites" }}>
-              <Heart />
-              Favourites
-            </Link>
-          </Button>
+          <NavigationMenu
+            aria-label="Main navigation"
+            className="hidden lg:flex"
+            delayDuration={100}
+          >
+            <NavigationMenuList>
+              {collectionMenus.map((label) => (
+                <NavigationMenuItem key={label}>
+                  <NavigationMenuTrigger className="h-11 px-3">{label}</NavigationMenuTrigger>
+                  <NavigationMenuContent className="w-56 p-2 md:w-56">
+                    <CollectionLinks shop={label === "Shop"} />
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+              ))}
+              <NavigationMenuItem>
+                <NavigationMenuLink href="#story" className={navLinkClass}>
+                  About
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <NavigationMenuLink asChild>
+                  <Link to="/silver-craftsmanship" className={navLinkClass}>
+                    Silver Craftsmanship
+                  </Link>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
+          <div className="hidden shrink-0 items-center gap-1 lg:flex">
+            <Button variant="ghost" size="icon" className="size-11" asChild>
+              <Link
+                to="/explore/$section"
+                params={{ section: "favourites" }}
+                aria-label="Favourites"
+              >
+                <Heart />
+              </Link>
+            </Button>
+            <Button className="min-h-11" asChild>
+              <Link to="/explore/$section" params={{ section: "showroom" }}>
+                Visit Showroom
+              </Link>
+            </Button>
+          </div>
           <Button
             variant="ghost"
             size="icon"
-            className="h-11 w-11 shrink-0 hover:bg-deep-foreground/10 hover:text-deep-foreground lg:hidden"
+            className="size-11 shrink-0 lg:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="phone-menu"
@@ -206,91 +205,94 @@ function Index() {
             {menuOpen ? <X /> : <Menu />}
           </Button>
         </div>
-        {menuOpen && (
-          <nav
-            id="phone-menu"
-            aria-label="Mobile navigation"
-            className="grid grid-cols-2 border-t border-deep-foreground/10 px-4 py-2 lg:hidden"
-          >
-            {navigation.map((item) => (
-              <Button
-                key={item.label}
-                asChild
-                variant="ghost"
-                className="min-h-11 justify-start text-deep-foreground hover:bg-deep-foreground/10 hover:text-deep-foreground"
+        <nav
+          id="phone-menu"
+          aria-label="Mobile navigation"
+          hidden={!menuOpen}
+          className="border-t border-border px-4 py-2 lg:hidden"
+        >
+          {menuOpen && (
+            <>
+              {collectionMenus.map((label) => (
+                <details key={label} name="mobile-collection-menu" className="group">
+                  <summary
+                    className={`${navLinkClass} cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`}
+                  >
+                    {label}
+                    <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="ml-3 border-l border-border pl-2">
+                    <CollectionLinks shop={label === "Shop"} onSelect={() => setMenuOpen(false)} />
+                  </div>
+                </details>
+              ))}
+              <a href="#story" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                About
+              </a>
+              <Link
+                to="/silver-craftsmanship"
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
               >
-                <a href={item.href} onClick={() => setMenuOpen(false)}>
-                  {item.label}
-                </a>
-              </Button>
-            ))}
-            <Link
-              to="/silver-craftsmanship"
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center px-3 text-sm"
-            >
-              Silver Craftsmanship
-            </Link>
-            <Link
-              to="/explore/$section"
-              params={{ section: "favourites" }}
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center px-3 text-sm"
-            >
-              Favourites
-            </Link>
-          </nav>
-        )}
+                Silver Craftsmanship
+              </Link>
+              <Link
+                to="/explore/$section"
+                params={{ section: "favourites" }}
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                Favourites
+              </Link>
+              <Link
+                to="/explore/$section"
+                params={{ section: "showroom" }}
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                Visit Showroom
+              </Link>
+            </>
+          )}
+        </nav>
       </header>
 
-      {/* Live rates */}
-      <div className="border-b border-deep-foreground/10 bg-deep text-deep-foreground">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-1.5 px-4 py-3 text-xs md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-8 md:px-6 md:py-2">
-          <span className="eyebrow col-span-2 pb-1 text-center text-accent md:pb-0">
-            Shop selling rate / gram
-          </span>
-          {METALS.map((m) => (
-            <span className="flex min-w-0 justify-between gap-1 md:block" key={m.key}>
-              {m.label}:{" "}
-              <b>
-                {rates && availableSellingRate(rates[`${m.key}_sell`])
-                  ? inr(rates[`${m.key}_sell`])
-                  : "—"}
-              </b>
-            </span>
-          ))}
-          {rates?.updated_at && (
-            <span className="col-span-2 text-center text-deep-foreground/80">
-              <RateTimestamp timestamp={rates.updated_at} />
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-deep text-deep-foreground">
-        <StoreFootage source={hero?.media_url || showroomMedia.video} />
-        <div
-          className={
-            hero?.media_url && hero.media_url !== showroomMedia.video
-              ? "pointer-events-none absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent"
-              : "pointer-events-none absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent sm:from-[38%] sm:via-[54%] lg:from-[46%] lg:via-[59%]"
-          }
-        />
-        <div className="relative mx-auto max-w-7xl px-4 pb-[4.5rem] pt-14 md:px-6 md:py-36">
-          <p className="eyebrow flex items-center gap-3 text-deep-foreground/80">
-            <span className="h-px w-8 bg-deep-foreground/50" />
-            Fine Jewelry
-          </p>
-          <h1 className="mt-4 font-serif text-4xl uppercase leading-tight md:mt-5 md:text-6xl">
-            {hero?.title || "Gold & Silver Jewellery"}
-          </h1>
-          <p className="mt-4 max-w-72 text-sm font-light leading-relaxed md:max-w-none">
-            {brand.tagline}
-          </p>
-          {hero?.body && <p className="mt-3 max-w-md text-sm leading-relaxed">{hero.body}</p>}
-          <div className="mt-6 md:mt-8">
-            <OutlineBtn dark>Discover the Collection</OutlineBtn>
+      <section className="bg-secondary">
+        <div className="mx-auto grid max-w-7xl md:grid-cols-2 md:px-6 md:py-8">
+          <img
+            src={necklace}
+            alt="Gold pendant necklace on natural linen"
+            width={896}
+            height={752}
+            fetchPriority="high"
+            className="aspect-[4/3] w-full object-cover md:order-2 md:aspect-auto md:h-full"
+          />
+          <div className="flex flex-col items-start justify-center px-5 py-9 md:min-h-[30rem] md:py-14 md:pl-7 md:pr-10 lg:pl-12">
+            <a
+              href="#story"
+              className="eyebrow text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Mumbai family jewellers since 1967
+            </a>
+            <h1 className="mt-4 max-w-lg font-serif text-5xl leading-[0.95] md:text-6xl xl:text-7xl">
+              {hero?.title || "Gold & Silver Jewellery"}
+            </h1>
+            <p className="mt-5 text-sm leading-relaxed">{brand.tagline}</p>
+            {hero?.body && <p className="mt-3 max-w-md text-sm leading-relaxed">{hero.body}</p>}
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-8">
+              <Button asChild className="min-h-11">
+                <Link to="/explore/$section" params={{ section: "gold-jewellery" }}>
+                  Explore Gold Jewellery <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Link
+                to="/explore/$section"
+                params={{ section: "metal-rates" }}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                Gold &amp; Silver Rates
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -372,28 +374,6 @@ function Index() {
         </div>
       </section>
 
-      {/* Banner */}
-      <section className="relative overflow-hidden bg-deep text-deep-foreground">
-        <img
-          src={pendant}
-          alt=""
-          loading="lazy"
-          width={1920}
-          height={640}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-10 md:flex-row md:gap-16 md:px-6 md:py-16">
-          <Logo size="lg" />
-          <div className="hidden h-24 w-px bg-deep-foreground/20 md:block" />
-          <div className="text-center md:text-left">
-            <p className="eyebrow text-xs leading-loose">{brand.tagline}</p>
-            <div className="mt-6">
-              <OutlineBtn dark>Explore Collection</OutlineBtn>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="font-serif text-3xl">From our showroom</h2>
@@ -432,7 +412,7 @@ function Index() {
         </Button>
       </section>
 
-      <footer className="bg-deep text-deep-foreground">
+      <footer className="border-t border-border bg-secondary text-foreground">
         <div className="mx-auto grid max-w-7xl gap-7 px-4 py-10 md:grid-cols-3 md:px-6 md:py-12">
           <div>
             <Logo />

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { CatalogGrid } from "@/components/store-catalog";
 import { Calculator } from "@/components/store-rates";
-import companyLogo from "@/assets/client/company-logo.png.asset.json";
+import goldEmblem from "@/assets/gold-emblem.webp";
 import packaging from "@/assets/packaging.jpg";
 import necklace from "@/assets/necklace.jpg";
 import { useState } from "react";
@@ -60,10 +60,10 @@ function Logo() {
   return (
     <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
       <img
-        src={companyLogo.url}
+        src={goldEmblem}
         alt="Soni Rameshchandra & Sons logo"
-        width={275}
-        height={275}
+        width={224}
+        height={224}
         className="size-12 shrink-0 object-contain md:size-14"
       />
       <span className="min-w-0 font-serif text-lg leading-tight md:text-xl">

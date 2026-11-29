@@ -3,7 +3,7 @@ import { CatalogGrid } from "@/components/store-catalog";
 import { Calculator, StoreRateTable } from "@/components/store-rates";
 import { StoreEnquiry } from "@/components/store-enquiry";
 import { useLiveUpdates, useProducts, useStorefrontContent } from "@/lib/live-data";
-import { areas, brand, pageMetadata, whatsapp, type Area } from "@/lib/storefront";
+import { areas, brand, pageMetadata, showroomMedia, whatsapp, type Area } from "@/lib/storefront";
 
 function areaExists(section: string): section is Area {
   return Object.hasOwn(areas, section);
@@ -73,8 +73,8 @@ function Explore() {
               controls
               playsInline
               preload="none"
-              src={edit?.media_url || "/media/showroom-tour.mp4"}
-              poster="/media/showroom-tour.webp"
+              src={edit?.media_url || showroomMedia.video}
+              poster={showroomMedia.poster}
               aria-label="Showroom video tour"
             />
           )}

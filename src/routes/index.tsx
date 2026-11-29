@@ -3,15 +3,13 @@ import { Heart, Instagram, Menu, Pause, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatalogGrid } from "@/components/store-catalog";
 import { Calculator, RateTimestamp } from "@/components/store-rates";
-import storeVideo from "@/assets/store/store-walkthrough.mp4.asset.json";
-import storePoster from "@/assets/store/store-poster.jpg.asset.json";
 import companyLogo from "@/assets/client/company-logo.png.asset.json";
 import packaging from "@/assets/packaging.jpg";
 import pendant from "@/assets/pendant.jpg";
 import { useEffect, useRef, useState } from "react";
 import { usePublicRates, useProducts, useLiveUpdates, useStorefrontContent } from "@/lib/live-data";
 import { availableSellingRate, METALS, inr } from "@/lib/pricing";
-import { areas, brand, pageMetadata } from "@/lib/storefront";
+import { areas, brand, pageMetadata, showroomMedia } from "@/lib/storefront";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -24,7 +22,7 @@ export const Route = createFileRoute("/")({
       ...head,
       meta: [
         ...head.meta,
-        { property: "og:image", content: new URL(storePoster.url, brand.canonical).href },
+        { property: "og:image", content: new URL(showroomMedia.poster, brand.canonical).href },
       ],
       scripts: [
         {
@@ -92,9 +90,13 @@ function StoreFootage({ source }: { source: string }) {
     <>
       <video
         ref={ref}
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className={
+          source === showroomMedia.video
+            ? "absolute inset-y-0 right-0 h-full w-full object-cover object-center sm:w-[62%] lg:w-[54%]"
+            : "absolute inset-0 h-full w-full object-cover object-center"
+        }
         src={source}
-        poster={storePoster.url}
+        poster={showroomMedia.poster}
         muted
         loop
         playsInline
@@ -267,9 +269,15 @@ function Index() {
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-deep text-deep-foreground">
-        <StoreFootage source={hero?.media_url || storeVideo.url} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-36">
+        <StoreFootage source={hero?.media_url || showroomMedia.video} />
+        <div
+          className={
+            hero?.media_url && hero.media_url !== showroomMedia.video
+              ? "pointer-events-none absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent"
+              : "pointer-events-none absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent sm:from-[38%] sm:via-[54%] lg:from-[46%] lg:via-[59%]"
+          }
+        />
+        <div className="relative mx-auto max-w-7xl px-4 pb-[4.5rem] pt-14 md:px-6 md:py-36">
           <p className="eyebrow flex items-center gap-3 text-deep-foreground/80">
             <span className="h-px w-8 bg-deep-foreground/50" />
             Fine Jewelry

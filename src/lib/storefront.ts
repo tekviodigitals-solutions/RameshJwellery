@@ -1,3 +1,8 @@
+export const showroomMedia = {
+  video: "/media/showroom-tour.mp4",
+  poster: "/media/showroom-tour.webp",
+};
+
 export const brand = {
   name: "Soni Rameshchandra & Sons",
   tagline: "Vishwas hi Hamari Paramparah hai",

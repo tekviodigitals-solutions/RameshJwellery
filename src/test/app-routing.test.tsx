@@ -15,3 +15,16 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe("storefront routes", () => {
+  it("matches product, showroom and silver enquiry pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(
+      router.matchRoutes("/jewellery/00000000-0000-0000-0000-000000000001").at(-1)?.routeId,
+    ).toBe("/jewellery/$id");
+    expect(router.matchRoutes("/explore/showroom").at(-1)?.routeId).toBe("/explore/$section");
+    expect(router.matchRoutes("/silver-craftsmanship").at(-1)?.routeId).toBe(
+      "/silver-craftsmanship",
+    );
+  });
+});

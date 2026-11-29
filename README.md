@@ -42,3 +42,7 @@ Set `VITE_SHOW_PRODUCT_PRICES=false` to hide product estimates. When enabled, th
 In the standalone Supabase project's Authentication settings, enable new user sign-ups, enable the Phone provider, configure an SMS provider, and require phone confirmations. Keep email sign-ups disabled if the project supports per-provider sign-up controls. Customers register with a name, phone number and password, then confirm their phone by SMS. Existing admin email/password accounts still use `/auth`.
 
 Apply [the customer accounts SQL](database/customer-accounts.sql) after the rates and callbacks SQL and deploy the corresponding frontend together. The SQL requires a verified account for new silver requests and allows only administrators to retrieve customer activity. The dashboard counts verified phone accounts and distinct customers whose most recent sign-in falls on the current date in India.
+
+## Storefront review branch
+
+The guest enquiry version uses `database/storefront-operations.sql` and does not require SMS registration for public requests. Follow the [staging and production checklist](docs/DEPLOYMENT_CHECKLIST.md) and see the [owner guide](docs/ADMIN_GUIDE.md).

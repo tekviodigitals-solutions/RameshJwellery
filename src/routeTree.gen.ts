@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SilverCraftsmanshipRouteImport } from './routes/silver-craftsmanship'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ExploreSectionRouteImport } from './routes/explore.$section'
+import { Route as JewelleryIdRouteImport } from './routes/jewellery.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,23 +37,44 @@ const SilverCraftsmanshipRoute = SilverCraftsmanshipRouteImport.update({
   path: '/silver-craftsmanship',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ExploreSectionRoute = ExploreSectionRouteImport.update({
+  id: '/explore/$section',
+  path: '/explore/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JewelleryIdRoute = JewelleryIdRouteImport.update({
+  id: '/jewellery/$id',
+  path: '/jewellery/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/silver-craftsmanship': typeof SilverCraftsmanshipRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/explore/$section': typeof ExploreSectionRoute
+  '/jewellery/$id': typeof JewelleryIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/silver-craftsmanship': typeof SilverCraftsmanshipRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/explore/$section': typeof ExploreSectionRoute
+  '/jewellery/$id': typeof JewelleryIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,20 +82,40 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/silver-craftsmanship': typeof SilverCraftsmanshipRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/explore/$section': typeof ExploreSectionRoute
+  '/jewellery/$id': typeof JewelleryIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/silver-craftsmanship' | '/admin'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/silver-craftsmanship'
+    | '/sitemap.xml'
+    | '/admin'
+    | '/explore/$section'
+    | '/jewellery/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/silver-craftsmanship' | '/admin'
+  to:
+    | '/'
+    | '/auth'
+    | '/silver-craftsmanship'
+    | '/sitemap.xml'
+    | '/admin'
+    | '/explore/$section'
+    | '/jewellery/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/silver-craftsmanship'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
+    | '/explore/$section'
+    | '/jewellery/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -79,6 +123,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   SilverCraftsmanshipRoute: typeof SilverCraftsmanshipRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ExploreSectionRoute: typeof ExploreSectionRoute
+  JewelleryIdRoute: typeof JewelleryIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,12 +158,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SilverCraftsmanshipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/explore/$section': {
+      id: '/explore/$section'
+      path: '/explore/$section'
+      fullPath: '/explore/$section'
+      preLoaderRoute: typeof ExploreSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jewellery/$id': {
+      id: '/jewellery/$id'
+      path: '/jewellery/$id'
+      fullPath: '/jewellery/$id'
+      preLoaderRoute: typeof JewelleryIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -137,6 +205,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   SilverCraftsmanshipRoute: SilverCraftsmanshipRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ExploreSectionRoute: ExploreSectionRoute,
+  JewelleryIdRoute: JewelleryIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

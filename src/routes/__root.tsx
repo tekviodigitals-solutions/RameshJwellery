@@ -84,12 +84,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Soni Rameshchandra & Sons — Fine Jewelry" },
-      { name: "description", content: "Fine gold and silver jewelry by Soni Rameshchandra & Sons." },
+      {
+        name: "description",
+        content: "Fine gold and silver jewelry by Soni Rameshchandra & Sons.",
+      },
       { property: "og:title", content: "Soni Rameshchandra & Sons — Fine Jewelry" },
-      { property: "og:description", content: "Fine gold and silver jewelry by Soni Rameshchandra & Sons." },
+      {
+        property: "og:description",
+        content: "Fine gold and silver jewelry by Soni Rameshchandra & Sons.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -97,7 +102,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@300;400;500&family=Pinyon+Script&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@300;400;500&family=Pinyon+Script&display=swap",
+      },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
@@ -109,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>
@@ -131,7 +139,10 @@ function RootComponent() {
       clearTimeout(invalidate);
       invalidate = setTimeout(() => void router.invalidate(), 0);
     });
-    return () => { clearTimeout(invalidate); data.subscription.unsubscribe(); };
+    return () => {
+      clearTimeout(invalidate);
+      data.subscription.unsubscribe();
+    };
   }, [router]);
 
   return (

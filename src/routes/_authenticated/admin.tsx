@@ -174,26 +174,43 @@ function ProductsPanel() {
   const [weight, setWeight] = useState("");
   const [making, setMaking] = useState("0");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<(typeof products)[number] | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  function resetEditor(product: (typeof products)[number] | null) {
+    setEditing(product); setFile(null); setName(product?.name ?? "");
+    setSection(product?.section ?? "Featured"); setMetal(product?.metal ?? "gold_22k");
+    setWeight(product ? String(product.weight_g) : ""); setMaking(String(product?.making_charge ?? 0));
+    setFormKey(k => k + 1);
+  }
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!file || !name.trim() || !section.trim()) { toast.error("Add a photo, name and section"); return; }
+    if (busy) return;
+    if ((!file && !editing) || !name.trim() || !section.trim()) { toast.error("Add a photo, name and section"); return; }
     setBusy(true);
-    const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
-    const up = await supabase.storage.from("product-images").upload(path, file);
-    if (up.error) { setBusy(false); toast.error(up.error.message); return; }
-    const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-    if (signed.error || !signed.data) { setBusy(false); toast.error("Upload failed"); return; }
-    const { error } = await supabase.from("products").insert({
-      name: name.trim().slice(0, 120), section: section.trim().slice(0, 60), image_url: signed.data.signedUrl,
-      metal, weight_g: Number(weight) || 0, making_charge: Number(making) || 0, sort_order: products.length + 1,
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Product added to website");
-    setFile(null); setName(""); setWeight(""); setMaking("0");
-    (e.target as HTMLFormElement).reset();
-    qc.invalidateQueries({ queryKey: ["products"] });
+    try {
+      let imageUrl = editing?.image_url;
+      if (file) {
+        const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+        const up = await supabase.storage.from("product-images").upload(path, file);
+        if (up.error) throw up.error;
+        const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+        if (signed.error || !signed.data) throw Error("Upload failed");
+        imageUrl = signed.data.signedUrl;
+      }
+      if (!imageUrl) throw Error("Choose a photo");
+      const payload = { name: name.trim().slice(0, 120), section: section.trim().slice(0, 60), image_url: imageUrl,
+        metal, weight_g: Number(weight) || 0, making_charge: Number(making) || 0 };
+      const result = editing
+        ? await supabase.from("products").update(payload).eq("id", editing.id).select("id").single()
+        : await supabase.from("products").insert({ ...payload, sort_order: products.length + 1 }).select("id").single();
+      if (result.error) throw result.error;
+      toast.success(editing ? "Product updated" : "Product added to website");
+      resetEditor(null);
+      await qc.invalidateQueries({ queryKey: ["products"] });
+    } catch (error) {
+      toast.error(error && typeof error === "object" && "message" in error ? String(error.message) : "Could not save product");
+    } finally { setBusy(false); }
   }
 
   async function remove(id: string) {
@@ -205,8 +222,9 @@ function ProductsPanel() {
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-3">
-      <form onSubmit={add} className="space-y-3 bg-background p-6">
-        <h2 className="font-serif text-2xl">Upload photo</h2>
+      <form key={formKey} onSubmit={add} className="space-y-3 bg-background p-6">
+        <h2 className="font-serif text-2xl">{editing ? "Edit product" : "Upload photo"}</h2>
+        {editing && <img src={editing.image_url} alt={editing.name} className="max-h-32 w-full object-contain" />}
         <div className="space-y-1"><Label>Photo</Label><Input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
         <div className="space-y-1"><Label>Product name</Label><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
         <div className="space-y-1"><Label>Section</Label><Input value={section} onChange={(e) => setSection(e.target.value)} maxLength={60} list="sections" />
@@ -221,7 +239,8 @@ function ProductsPanel() {
           <div className="space-y-1"><Label>Weight (g)</Label><Input type="number" step="0.01" min={0} value={weight} onChange={(e) => setWeight(e.target.value)} /></div>
           <div className="space-y-1"><Label>Making ₹</Label><Input type="number" min={0} value={making} onChange={(e) => setMaking(e.target.value)} /></div>
         </div>
-        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Uploading…" : "Add to website"}</Button>
+        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Add to website"}</Button>
+        {editing && <Button type="button" variant="outline" disabled={busy} onClick={() => resetEditor(null)}>Cancel</Button>}
       </form>
       <section className="bg-background p-6 lg:col-span-2">
         <h2 className="font-serif text-2xl">Products ({products.length})</h2>
@@ -234,7 +253,8 @@ function ProductsPanel() {
                 <p className="text-muted-foreground">{p.section} · {metalLabel(p.metal)} · {p.weight_g}g</p>
                 <div className="flex items-center justify-between">
                   <b>{rates ? inr(productPrice(rates, p.metal, p.weight_g, p.making_charge)) : "—"}</b>
-                  <button onClick={() => remove(p.id)} aria-label={`Delete ${p.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
+                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => resetEditor(p)}>Edit</Button>
+                  <button disabled={busy} onClick={() => remove(p.id)} aria-label={`Delete ${p.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { StorefrontHeader } from "./storefront-header";
 import { ProductGrid } from "./product-grid";
 import { Button } from "@/components/ui/button";
-import { catalogCategories, productCategory } from "@/lib/catalog";
+import { catalogCategories, categoryProducts } from "@/lib/catalog";
 import { useLiveUpdates, useProducts, useRates } from "@/lib/live-data";
 
 export function CatalogPage({ category }: { category?: string }) {
@@ -11,10 +11,9 @@ export function CatalogPage({ category }: { category?: string }) {
   const { data: rates } = useRates();
   const products = query.data ?? [];
   const categories = catalogCategories(products);
-  const label = categories.find(({ slug }) => slug === category)?.label;
-  const filtered = category
-    ? products.filter((product) => productCategory(product).slug === category)
-    : products;
+  const { label, products: filtered } = category
+    ? categoryProducts(category, products)
+    : { label: undefined, products };
 
   return (
     <main className="min-h-screen bg-background text-foreground">

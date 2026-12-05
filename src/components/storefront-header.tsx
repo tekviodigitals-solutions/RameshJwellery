@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, User, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import goldEmblem from "@/assets/gold-emblem.webp";
 import { Button } from "@/components/ui/button";
 import { CustomerAuthDialog, useCustomerSession } from "@/components/customer-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { catalogCategories } from "@/lib/catalog";
+import { metalCategories, metalGroups } from "@/lib/catalog";
 import type { Product } from "@/lib/live-data";
 
 export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
@@ -30,9 +30,6 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
 }
 
 export function StorefrontHeader({ products }: { products: Product[] }) {
-  const categories = catalogCategories(products);
-  const [collectionsOpen, setCollectionsOpen] = useState(false);
-  const collectionsButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const { ready, signedIn } = useCustomerSession();
@@ -56,54 +53,48 @@ export function StorefrontHeader({ products }: { products: Product[] }) {
             <Link to="/shop" className="eyebrow hover:text-primary hover:underline">
               Shop
             </Link>
-            <div
-              className="relative"
-              onMouseEnter={() => setCollectionsOpen(true)}
-              onMouseLeave={(event) => {
-                if (!event.currentTarget.contains(document.activeElement))
-                  setCollectionsOpen(false);
-              }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setCollectionsOpen(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setCollectionsOpen(false);
-                  collectionsButton.current?.focus();
-                }
-              }}
-            >
-              <button
-                ref={collectionsButton}
-                type="button"
-                className="eyebrow hover:text-primary hover:underline"
-                aria-expanded={collectionsOpen}
-                aria-controls="desktop-collections"
-                onClick={(event) => setCollectionsOpen(event.detail > 0 || !collectionsOpen)}
+            {metalGroups.map((metal) => (
+              <details
+                key={metal.slug}
+                className="group relative"
+                onMouseEnter={(event) => { event.currentTarget.open = true; }}
+                onMouseLeave={(event) => {
+                  if (!event.currentTarget.contains(document.activeElement)) event.currentTarget.open = false;
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
               >
-                Collections
-              </button>
-              <div
-                id="desktop-collections"
-                hidden={!collectionsOpen}
-                className="absolute left-0 top-full z-20 min-w-44 pt-2"
-              >
-                <div className="max-h-[65vh] overflow-auto border border-border bg-background p-2 shadow-md">
-                  {categories.map(({ slug, label }) => (
-                    <Link
-                      key={slug}
-                      to="/shop/$category"
-                      params={{ category: slug }}
-                      onClick={() => setCollectionsOpen(false)}
-                      className="block rounded-sm px-3 py-2 text-sm hover:bg-secondary"
-                      activeProps={{ className: "font-semibold" }}
-                    >
-                      {label}
-                    </Link>
-                  ))}
+                <summary className="eyebrow cursor-pointer list-none hover:text-primary hover:underline">
+                  {metal.label}
+                </summary>
+                <div className="absolute left-0 top-full z-20 min-w-44 pt-2">
+                  <div className="max-h-[65vh] overflow-auto border border-border bg-background p-2 shadow-md">
+                    {metalCategories(metal, products).map(({ slug, label }) => (
+                      <Link
+                        key={slug}
+                        to="/shop/$category"
+                        params={{ category: slug }}
+                        onClick={(event) => {
+                          const menu = event.currentTarget.closest("details");
+                          if (menu) menu.open = false;
+                        }}
+                        className="block rounded-sm px-3 py-2 text-sm hover:bg-secondary"
+                        activeProps={{ className: "font-semibold" }}
+                      >
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </div>
+              </details>
+            ))}
             <Link to="/" hash="story" className="eyebrow hover:text-primary hover:underline">
               About
             </Link>
@@ -172,23 +163,25 @@ export function StorefrontHeader({ products }: { products: Product[] }) {
               <User />
               {signedIn ? "Sign out" : "Sign in or register"}
             </Button>
-            <div className="col-span-2 mt-2 border-t border-border pt-2">
-              <p className="px-3 py-2 text-sm font-medium">Collections</p>
-              <div className="grid grid-cols-2">
-                {categories.map(({ slug, label }) => (
-                  <Link
-                    key={slug}
-                    to="/shop/$category"
-                    params={{ category: slug }}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex min-h-11 min-w-0 items-center break-words px-3 text-sm"
-                    activeProps={{ className: "font-semibold" }}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            {metalGroups.map((metal) => (
+              <details key={metal.slug} className="col-span-2 border-t border-border">
+                <summary className="cursor-pointer px-3 py-3 text-sm font-medium">{metal.label}</summary>
+                <div className="grid grid-cols-2">
+                  {metalCategories(metal, products).map(({ slug, label }) => (
+                    <Link
+                      key={slug}
+                      to="/shop/$category"
+                      params={{ category: slug }}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-11 min-w-0 items-center break-words px-3 text-sm"
+                      activeProps={{ className: "font-semibold" }}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ))}
           </nav>
         )}
       </header>

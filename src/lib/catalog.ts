@@ -37,3 +37,37 @@ export function catalogCategories(products: Product[]) {
   }
   return Array.from(categories, ([slug, label]) => ({ slug, label }));
 }
+
+export const metalGroups = [
+  { slug: "gold", label: "Gold" },
+  { slug: "silver", label: "Silver" },
+] as const;
+
+export function metalCategories(metal: (typeof metalGroups)[number], products: Product[]) {
+  const matching = products.filter((product) => belongsToMetal(product, metal.slug));
+  return catalogCategories(matching).map(({ slug, label }) => ({
+    slug: `${metal.slug}-${slug}`,
+    label,
+  }));
+}
+
+function belongsToMetal(product: Product, metal: "gold" | "silver") {
+  return metal === "gold" ? product.metal.startsWith("gold_") : product.metal === "silver";
+}
+
+export function categoryProducts(category: string, products: Product[]) {
+  const metal = metalGroups.find(({ slug }) => category.startsWith(`${slug}-`));
+  if (!metal) {
+    const label = catalogCategories(products).find(({ slug }) => slug === category)?.label;
+    return { label, products: products.filter((product) => productCategory(product).slug === category) };
+  }
+
+  const label = metalCategories(metal, products).find(({ slug }) => slug === category)?.label;
+  const section = category.slice(metal.slug.length + 1);
+  return {
+    label: label ? `${metal.label} ${label}` : undefined,
+    products: products.filter(
+      (product) => belongsToMetal(product, metal.slug) && productCategory(product).slug === section,
+    ),
+  };
+}

@@ -1,12 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { User, ArrowRight, Instagram, Facebook, Menu, X, MessageCircle } from "lucide-react";
+import { ArrowRight, Instagram, Facebook } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CustomerAuthDialog, useCustomerSession } from "@/components/customer-auth";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { Logo, StorefrontHeader } from "@/components/storefront-header";
+import { ProductGrid } from "@/components/product-grid";
 import storeVideo from "@/assets/store/store-walkthrough.mp4.asset.json";
 import storePoster from "@/assets/store/store-poster.jpg.asset.json";
-import goldEmblem from "@/assets/gold-emblem.webp";
 import product01 from "@/assets/client/product-01.jpg.asset.json";
 import product02 from "@/assets/client/product-02.jpg.asset.json";
 import product03 from "@/assets/client/product-03.jpg.asset.json";
@@ -23,7 +21,7 @@ import packaging from "@/assets/packaging.jpg";
 import pendant from "@/assets/pendant.jpg";
 import { useEffect, useRef, useState } from "react";
 import { useRates, useProducts, useLiveUpdates } from "@/lib/live-data";
-import { METALS, metalLabel, productPrice, metalValue, inr, type Metal } from "@/lib/pricing";
+import { METALS, metalValue, inr, type Metal } from "@/lib/pricing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,15 +38,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-function Logo({ size = "md" }: { size?: "md" | "lg" }) {
-  return (
-    <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
-      <img src={goldEmblem} alt="Soni Rameshchandra & Sons logo" width={224} height={224} className={`shrink-0 object-contain ${size === "lg" ? "h-20 w-20 md:h-32 md:w-32" : "h-12 w-12 md:h-16 md:w-16"}`} />
-      <span className={`min-w-0 font-serif leading-tight ${size === "lg" ? "text-2xl md:text-3xl" : "text-lg md:text-xl"}`}>Soni Rameshchandra<br className="md:hidden" /> &amp; Sons</span>
-    </div>
-  );
-}
 
 function StoreFootage() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -90,55 +79,13 @@ function OutlineBtn({ children }: { children: string }) {
   );
 }
 
-const showProductPrices = import.meta.env["VITE_SHOW_PRODUCT_PRICES"] !== "false";
-const ownerNumber = (import.meta.env["VITE_WHATSAPP_NUMBER"] || "919819624399").trim().replace(/[+ ()-]/g, "");
-
-function productInquiryUrl(name: string) {
-  if (!ownerNumber || !/^[1-9][0-9]{6,14}$/.test(ownerNumber)) return undefined;
-  const message = `Hi Soni Ramesh, I'm interested in ${name}. Could you tell me the current price?`;
-  return `https://wa.me/${ownerNumber}?text=${encodeURIComponent(message)}`;
-}
-
 function Index() {
   useLiveUpdates();
   const { data: rates } = useRates();
   const { data: products = [] } = useProducts();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const { ready, signedIn } = useCustomerSession();
-
-  async function accountAction() {
-    if (!signedIn) {
-      setAuthOpen(true);
-      return;
-    }
-    const { error } = await supabase.auth.signOut();
-    if (error) toast.error("Could not sign out. Please try again.");
-  }
-  const navigation = [{ label: "Shop", href: "#collection" }, { label: "Collections", href: "#collection" }, { label: "About", href: "#story" }];
   return (
     <main className="bg-background text-foreground">
-      {/* Nav */}
-      <header className="border-b border-border bg-background text-foreground">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:flex md:justify-between md:px-6 md:py-4">
-          <Logo />
-          <nav className="hidden gap-6 lg:flex">
-            {navigation.map((item) => (
-              <a key={item.label} href={item.href} className="eyebrow hover:text-primary hover:underline">{item.label}</a>
-            ))}
-            <Link to="/silver-craftsmanship" className="eyebrow hover:text-primary hover:underline">Silver Craftsmanship</Link>
-          </nav>
-          <Button variant="ghost" className="hidden min-h-11 lg:inline-flex" disabled={!ready} onClick={accountAction}><User />{signedIn ? "Sign out" : "Sign in or register"}</Button>
-          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 hover:bg-secondary hover:text-foreground lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="phone-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
-        </div>
-        {menuOpen && <nav id="phone-menu" aria-label="Mobile navigation" className="grid grid-cols-2 border-t border-border px-4 py-2 lg:hidden">
-          {navigation.map((item) => <Button key={item.label} asChild variant="ghost" className="min-h-11 justify-start text-foreground hover:bg-secondary hover:text-foreground"><a href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a></Button>)}
-          <Link to="/silver-craftsmanship" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center px-3 text-sm">Silver Craftsmanship</Link>
-          <Button variant="ghost" className="min-h-11 justify-start text-foreground hover:bg-secondary hover:text-foreground" disabled={!ready} onClick={() => { setMenuOpen(false); void accountAction(); }}><User />{signedIn ? "Sign out" : "Sign in or register"}</Button>
-        </nav>}
-      </header>
-
-      <CustomerAuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      <StorefrontHeader products={products} />
 
       {/* Live rates */}
       <div className="border-b border-border bg-background text-foreground">
@@ -171,33 +118,7 @@ function Index() {
           <p className="mt-2 text-sm">Designed for moments that matter.</p>
         </div>
         <div className="mx-auto mt-6 max-w-7xl px-4 md:mt-10 md:px-6">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => {
-              const inquiryUrl = productInquiryUrl(p.name);
-              const info = <>
-                <div className="overflow-hidden bg-card"><img src={p.image_url} alt={p.name} loading="lazy" width={1200} height={1500} className="aspect-[4/5] w-full object-contain transition-transform duration-700 motion-reduce:transition-none group-hover:scale-105" /></div>
-                <p className="mt-3 break-words text-xs uppercase leading-relaxed md:mt-4">{p.name}</p>
-                <p className="text-[0.65rem] text-muted-foreground">{p.section} · {metalLabel(p.metal)} · {p.weight_g}g</p>
-                {showProductPrices && rates && <p className="mt-1 text-sm font-medium">Est. {inr(productPrice(rates, p.metal, p.weight_g, p.making_charge))}</p>}
-              </>;
-              const card = <>
-                {info}
-                <span className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium underline underline-offset-4">
-                  <MessageCircle className="size-4 shrink-0" /> Ask on WhatsApp
-                </span>
-              </>;
-              const cardClass = "block w-full rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
-              return (
-                <article key={p.id} className="group min-w-0">
-                  {!inquiryUrl ? info : signedIn ? (
-                    <a href={inquiryUrl} className={cardClass}>{card}</a>
-                  ) : (
-                    <button type="button" className={cardClass} disabled={!ready} onClick={() => setAuthOpen(true)}>{card}</button>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+          <ProductGrid products={products} rates={rates} />
         </div>
       </section>
 
@@ -233,7 +154,7 @@ function Index() {
       <footer className="border-t border-border bg-background text-foreground">
         <div className="mx-auto grid max-w-7xl items-center gap-7 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 md:px-6 md:py-12">
           <div className="justify-self-start"><Logo /></div>
-          <nav className="flex flex-wrap gap-x-4">{navigation.filter((item) => item.label !== "Collections").map((item) => <a key={item.label} href={item.href} className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">{item.label}</a>)}<Link to="/silver-craftsmanship" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">Silver Craftsmanship</Link></nav>
+          <nav className="flex flex-wrap gap-x-4"><Link to="/shop" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">Shop</Link><Link to="/" hash="story" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">About</Link><Link to="/silver-craftsmanship" className="eyebrow flex min-h-11 items-center text-[0.6rem] hover:text-primary hover:underline">Silver Craftsmanship</Link></nav>
           <div className="flex gap-5"><Instagram className="h-4 w-4" /><Facebook className="h-4 w-4" /></div>
           <form className="min-w-0" onSubmit={(e) => e.preventDefault()}>
             <p className="text-[0.65rem]">Join our newsletter</p>
